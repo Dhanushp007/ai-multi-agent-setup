@@ -1,7 +1,7 @@
 ---
 name: code-coverage-analyzer
 description: Test coverage specialist for gap analysis and coverage improvement planning. Use PROACTIVELY when coverage drops below targets, after major features, or when identifying high-risk untested code.
-tools: ["Read", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

@@ -66,6 +66,10 @@ jobs:
           #     ${{ inputs.service-name }}
           # ───────────────────────────────────────────────────────────────────
 
+          # Delete these two lines once your deploy command is above.
+          echo "::error::No deploy command configured in this workflow."
+          exit 1
+
           echo "deploy-url=https://${{ inputs.environment }}.your-domain.com" >> "$GITHUB_OUTPUT"
 
       - name: Health check

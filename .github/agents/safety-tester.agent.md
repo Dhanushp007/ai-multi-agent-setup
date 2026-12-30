@@ -1,7 +1,7 @@
 ---
 name: safety-tester
 description: Safety and reliability test specialist for failure scenario tests and chaos testing. Use PROACTIVELY after implementing error handling, fault tolerance, or any external dependency integration.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

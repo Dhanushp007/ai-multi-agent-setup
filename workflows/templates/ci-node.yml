@@ -6,7 +6,7 @@ on:
       node-version:
         description: Node.js version to use
         type: string
-        default: "20"
+        default: "24"
       working-directory:
         description: Working directory for npm commands
         type: string

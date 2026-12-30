@@ -1,7 +1,7 @@
 ---
 name: build-error-resolver
 description: Build and dependency resolution specialist for compiler errors, linker issues, and package conflicts. Use PROACTIVELY when the build fails, dependencies conflict, or the environment is broken.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: backend-tester
 description: Backend test specialist for API tests, integration tests, and contract tests. Use PROACTIVELY for all backend feature work to write comprehensive test suites.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

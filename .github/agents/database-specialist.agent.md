@@ -1,7 +1,7 @@
 ---
 name: database-specialist
 description: Database design and optimization specialist for schema design, query tuning, and migration strategy. Use PROACTIVELY for schema changes, performance issues, migration design, and database technology selection.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

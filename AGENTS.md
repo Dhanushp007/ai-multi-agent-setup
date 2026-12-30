@@ -35,7 +35,10 @@ This repo defines and deploys:
 2. File name becomes the prompt reference (e.g. `refactor.prompt.md` → `/refactor`)
 
 ### Modifying scripts
-- `scripts/apply.ps1` and `scripts/apply.sh` read from `scripts/manifest.json` — do NOT hardcode paths
+- `scripts/apply.ps1` reads `scripts/manifest.json` — do NOT hardcode paths; `apply.sh` is a wrapper around it
+- `apply` and `install` never overwrite differing files without `-Force`; keep it that way
+- Files added to target projects come from `templates/`, never from this repo's own instruction files
+- Run `.\scripts\test-apply.ps1` after changing scripts or hooks
 - Both scripts support `-DryRun` / `--dry-run` and `-Backup` / `--backup` flags
 - JSONC comments (`//`) in `.json` files must be stripped before parsing
 

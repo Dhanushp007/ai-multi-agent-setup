@@ -1,7 +1,7 @@
 ---
 name: code-quality-analyzer
 description: Code quality specialist for complexity analysis, maintainability assessment, and refactoring recommendations. Use PROACTIVELY on any file with high cyclomatic complexity, before major refactors, or during tech debt reviews.
-tools: ["Read", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

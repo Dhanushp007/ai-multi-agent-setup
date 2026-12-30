@@ -1,7 +1,7 @@
 ---
 name: frontend-tester
 description: Frontend test specialist for component tests, user interaction tests, and E2E flows. Use PROACTIVELY for all UI feature work to write component and E2E tests.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell", "playwright/*", "microsoft/playwright-mcp/*"]
 model: sonnet
 ---
 
@@ -21,6 +21,8 @@ You default to React + Vitest + Testing Library + Playwright examples, but the p
 ---
 
 ## Testing Process
+
+When the app can run, also verify the change in a real browser by following the `browser-test` skill.
 
 ### Phase 1: Understand Behavior
 - Read the component and identify: what does it render, what can the user do, what does it communicate back?

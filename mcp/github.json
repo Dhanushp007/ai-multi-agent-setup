@@ -1,14 +1,11 @@
 {
   // description: GitHub MCP server — enables Copilot to read/write issues, PRs,
   // branches, and code search directly from the GitHub API.
-  // Requires: GITHUB_TOKEN env var with appropriate scopes.
+  // Uses GitHub's hosted server, which signs in with OAuth (no token to manage).
   "mcpServers": {
     "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-      }
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
     }
   }
 }

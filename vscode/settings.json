@@ -96,7 +96,6 @@
   // ── [stack: node] ─────────────────────────────────────────────────────────
 
   // ── [stack: python] ───────────────────────────────────────────────────────
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
   "python.terminal.activateEnvironment": true,
   "python.analysis.typeCheckingMode": "basic",
   "python.analysis.autoImportCompletions": true,

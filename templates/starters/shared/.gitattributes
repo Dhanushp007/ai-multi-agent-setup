@@ -1,0 +1,2 @@
+# LF everywhere, so formatters give the same result on Windows and in CI.
+* text=auto eol=lf

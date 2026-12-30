@@ -134,6 +134,13 @@ jobs:
           print(f"✅ All {count} agent files valid")
           EOF
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Test apply, install and hook behaviour
+        run: pwsh -NoProfile -File scripts/test-apply.ps1
+
       - name: Validate manifest.json sources exist
         run: |
           python3 << 'EOF'

@@ -39,7 +39,6 @@ Header "Required tools"
 $tools = @{
     "git"    = "https://git-scm.com/"
     "python" = "https://python.org/"
-    "jq"     = "https://stedolan.github.io/jq/"
 }
 $missing = @()
 foreach ($tool in $tools.Keys) {
@@ -92,10 +91,10 @@ if (-not (Test-Path $gitDir)) {
 # ── 5. Python YAML dependency ─────────────────────────────────────────────────
 
 Header "Python dependencies (used by validate.ps1)"
-try {
-    python -c "import yaml" 2>$null
+python -c "import yaml" 2>$null
+if ($LASTEXITCODE -eq 0) {
     Pass "PyYAML available"
-} catch {
+} else {
     Info "Installing PyYAML..."
     python -m pip install pyyaml --quiet
     Pass "PyYAML installed"

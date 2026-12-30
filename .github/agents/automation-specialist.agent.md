@@ -1,7 +1,7 @@
 ---
 name: automation-specialist
 description: Automation engineering specialist for scripts, task runners, cron jobs, and workflow automation. Use PROACTIVELY when building automation pipelines, scheduled tasks, or eliminating repetitive manual processes.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

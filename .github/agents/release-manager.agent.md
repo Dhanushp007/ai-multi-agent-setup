@@ -1,7 +1,7 @@
 ---
 name: release-manager
 description: Release process specialist for semantic versioning, changelog generation, and deployment coordination. Use PROACTIVELY when cutting a release, generating release notes, or coordinating deployments.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

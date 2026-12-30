@@ -1,5 +1,10 @@
 #!/bin/sh
 # Python pre-commit hook: runs ruff and black on staged .py files.
+# Prefers the project's .venv, so it works without activating it.
+
+for dir in .venv/Scripts .venv/bin; do
+  [ -d "$dir" ] && PATH="$PWD/$dir:$PATH"
+done
 
 staged=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$')
 

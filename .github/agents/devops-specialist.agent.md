@@ -1,7 +1,7 @@
 ---
 name: devops-specialist
 description: Expert DevOps engineer for CI/CD, containerization, IaC, and deployment automation. Use PROACTIVELY for pipeline design, Docker setup, infrastructure changes, and deployment strategies.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

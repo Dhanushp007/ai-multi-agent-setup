@@ -1,7 +1,7 @@
 ---
 name: typescript-specialist
 description: Expert TypeScript/Node.js developer for implementation, type system design, and modern TS patterns. Use PROACTIVELY for all TypeScript feature work and API design.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 
