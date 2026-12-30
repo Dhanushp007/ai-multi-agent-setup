@@ -1,139 +1,65 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Declares which files from this repo get applied to target projects.",
+  "description": "apply.ps1 adds 'entries' to a project (set 'full' needs -Full, 'ci' needs -CI, 'starter' needs -Starter). install.ps1 adds 'global' to ~/.copilot.",
+
+  "global": {
+    "agents": ".github/agents",
+    "coreAgents": [
+      "planner",
+      "architect",
+      "general-coder",
+      "general-reviewer",
+      "general-tester",
+      "debugger",
+      "security-reviewer",
+      "documentation-specialist"
+    ],
+    "skills": "skills",
+    "instructions": ".github/instructions"
+  },
+
   "entries": [
-    {
-      "source": ".github/agents",
-      "destination": ".github/agents",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "prompts",
-      "destination": ".github/prompts",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "commands",
-      "destination": ".github/commands",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "skills",
-      "destination": ".github/skills",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": ".github/instructions",
-      "destination": ".github/instructions",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": ".github/hooks",
-      "destination": ".github/hooks",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "hooks/universal/commit-msg",
-      "destination": ".git/hooks/commit-msg",
-      "mode": "symlink",
-      "stacks": "*"
-    },
-    {
-      "source": "hooks/universal/pre-push",
-      "destination": ".git/hooks/pre-push",
-      "mode": "symlink",
-      "stacks": "*"
-    },
-    {
-      "source": "hooks/node/pre-commit",
-      "destination": ".git/hooks/pre-commit",
-      "mode": "symlink",
-      "stacks": ["node"]
-    },
-    {
-      "source": "hooks/python/pre-commit",
-      "destination": ".git/hooks/pre-commit",
-      "mode": "symlink",
-      "stacks": ["python"]
-    },
-    {
-      "source": "hooks/dotnet/pre-commit",
-      "destination": ".git/hooks/pre-commit",
-      "mode": "symlink",
-      "stacks": ["dotnet"]
-    },
-    {
-      "source": "vscode/settings.json",
-      "destination": ".vscode/settings.json",
-      "mode": "merge",
-      "stacks": "*"
-    },
-    {
-      "source": "vscode/extensions.json",
-      "destination": ".vscode/extensions.json",
-      "mode": "merge",
-      "stacks": "*"
-    },
-    {
-      "source": "vscode/mcp.json",
-      "destination": ".vscode/mcp.json",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "vscode/tasks.json",
-      "destination": ".vscode/tasks.json",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "vscode/keybindings.json",
-      "destination": ".vscode/keybindings.json",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "vscode/lsp.json",
-      "destination": ".github/lsp.json",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "AGENTS.md",
-      "destination": "AGENTS.md",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "CLAUDE.md",
-      "destination": "CLAUDE.md",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "GEMINI.md",
-      "destination": "GEMINI.md",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": ".github/copilot-instructions.md",
-      "destination": ".github/copilot-instructions.md",
-      "mode": "copy",
-      "stacks": "*"
-    },
-    {
-      "source": "mcp",
-      "destination": ".vscode/mcp",
-      "mode": "copy",
-      "stacks": "*",
-      "note": "Individual MCP configs — consumer merges desired ones into .vscode/mcp.json"
-    }
+    { "source": "templates/agents/AGENTS.node.md",    "destination": "AGENTS.md", "mode": "copy", "stacks": ["node"] },
+    { "source": "templates/agents/AGENTS.python.md",  "destination": "AGENTS.md", "mode": "copy", "stacks": ["python"] },
+    { "source": "templates/agents/AGENTS.dotnet.md",  "destination": "AGENTS.md", "mode": "copy", "stacks": ["dotnet"] },
+    { "source": "templates/agents/AGENTS.generic.md", "destination": "AGENTS.md", "mode": "copy", "stacks": ["*"] },
+    { "source": "templates/CLAUDE.template.md", "destination": "CLAUDE.md", "mode": "copy", "stacks": "*" },
+    { "source": "templates/GEMINI.template.md", "destination": "GEMINI.md", "mode": "copy", "stacks": "*" },
+
+    { "source": ".github/instructions/security.instructions.md",   "destination": ".github/instructions/security.instructions.md",   "mode": "copy", "stacks": "*" },
+    { "source": ".github/instructions/testing.instructions.md",    "destination": ".github/instructions/testing.instructions.md",    "mode": "copy", "stacks": "*" },
+    { "source": ".github/instructions/api.instructions.md",        "destination": ".github/instructions/api.instructions.md",        "mode": "copy", "stacks": "*" },
+    { "source": ".github/instructions/typescript.instructions.md", "destination": ".github/instructions/typescript.instructions.md", "mode": "copy", "stacks": ["node", "*"] },
+    { "source": ".github/instructions/react.instructions.md",      "destination": ".github/instructions/react.instructions.md",      "mode": "copy", "stacks": ["node", "*"] },
+    { "source": ".github/instructions/python.instructions.md",     "destination": ".github/instructions/python.instructions.md",     "mode": "copy", "stacks": ["python", "*"] },
+    { "source": ".github/instructions/dotnet.instructions.md",     "destination": ".github/instructions/dotnet.instructions.md",     "mode": "copy", "stacks": ["dotnet", "*"] },
+
+    { "source": ".github/hooks", "destination": ".github/hooks", "mode": "copy", "stacks": "*" },
+
+    { "source": "hooks/universal/commit-msg", "destination": ".git/hooks/commit-msg", "mode": "hook", "stacks": "*" },
+    { "source": "hooks/universal/pre-push",   "destination": ".git/hooks/pre-push",   "mode": "hook", "stacks": "*" },
+    { "source": "hooks/node/pre-commit",      "destination": ".git/hooks/pre-commit", "mode": "hook", "stacks": ["node"] },
+    { "source": "hooks/python/pre-commit",    "destination": ".git/hooks/pre-commit", "mode": "hook", "stacks": ["python"] },
+    { "source": "hooks/dotnet/pre-commit",    "destination": ".git/hooks/pre-commit", "mode": "hook", "stacks": ["dotnet"] },
+
+    { "source": "vscode/settings.json",   "destination": ".vscode/settings.json",   "mode": "merge", "stacks": "*" },
+    { "source": "vscode/extensions.json", "destination": ".vscode/extensions.json", "mode": "merge", "stacks": "*" },
+    { "source": "vscode/tasks.json",      "destination": ".vscode/tasks.json",      "mode": "copy",  "stacks": "*", "filterStack": true },
+
+    { "source": ".github/agents",  "destination": ".github/agents",  "mode": "copy", "stacks": "*", "set": "full" },
+    { "source": "skills",          "destination": ".github/skills",  "mode": "copy", "stacks": "*", "set": "full" },
+    { "source": "prompts",         "destination": ".github/prompts", "mode": "copy", "stacks": "*", "set": "full" },
+    { "source": "vscode/mcp.json", "destination": ".vscode/mcp.json", "mode": "copy", "stacks": "*", "set": "full" },
+    { "source": "vscode/lsp.json", "destination": ".github/lsp.json", "mode": "copy", "stacks": "*", "set": "full" },
+
+    { "source": "templates/starters/shared", "destination": ".", "mode": "copy", "stacks": ["node", "python", "dotnet"], "set": "starter" },
+    { "source": "templates/starters/node",   "destination": ".", "mode": "copy", "stacks": ["node"],   "set": "starter" },
+    { "source": "templates/starters/python", "destination": ".", "mode": "copy", "stacks": ["python"], "set": "starter" },
+
+    { "source": "workflows/templates/ci-node.yml",   "destination": ".github/workflows/ci-node.yml",   "mode": "copy", "stacks": ["node"],   "set": "ci" },
+    { "source": "templates/ci/node.yml",             "destination": ".github/workflows/ci.yml",        "mode": "copy", "stacks": ["node"],   "set": "ci" },
+    { "source": "workflows/templates/ci-python.yml", "destination": ".github/workflows/ci-python.yml", "mode": "copy", "stacks": ["python"], "set": "ci" },
+    { "source": "templates/ci/python.yml",           "destination": ".github/workflows/ci.yml",        "mode": "copy", "stacks": ["python"], "set": "ci" },
+    { "source": "workflows/templates/ci-dotnet.yml", "destination": ".github/workflows/ci-dotnet.yml", "mode": "copy", "stacks": ["dotnet"], "set": "ci" },
+    { "source": "templates/ci/dotnet.yml",           "destination": ".github/workflows/ci.yml",        "mode": "copy", "stacks": ["dotnet"], "set": "ci" }
   ]
 }

@@ -1,7 +1,7 @@
 ---
 name: security-tester
 description: Security test specialist for automated security testing and penetration testing guidance. Use PROACTIVELY after security fixes and for any authentication or data-handling feature.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

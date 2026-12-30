@@ -25,24 +25,27 @@
     "github.vscode-pull-request-github",
     "mhutchie.git-graph",
 
-    // ── Node / TypeScript ────────────────────────────────────────────────────
+    // ── [stack: node] ────────────────────────────────────────────────────────
     "dbaeumer.vscode-eslint",
     "ms-vscode.vscode-typescript-next",
     "orta.vscode-jest",
     "vitest.explorer",
+    // ── [stack: node] ────────────────────────────────────────────────────────
 
-    // ── Python ───────────────────────────────────────────────────────────────
+    // ── [stack: python] ──────────────────────────────────────────────────────
     "ms-python.python",
     "ms-python.vscode-pylance",
     "charliermarsh.ruff",
     "ms-python.black-formatter",
     "ms-python.debugpy",
     "littlefoxteam.vscode-python-test-adapter",
+    // ── [stack: python] ──────────────────────────────────────────────────────
 
-    // ── .NET / C# ────────────────────────────────────────────────────────────
+    // ── [stack: dotnet] ──────────────────────────────────────────────────────
     "ms-dotnettools.csdevkit",
     "ms-dotnettools.csharp",
     "ms-dotnettools.vscode-dotnet-runtime",
+    // ── [stack: dotnet] ──────────────────────────────────────────────────────
 
     // ── AI / ML ──────────────────────────────────────────────────────────────
     "ms-toolsai.jupyter",

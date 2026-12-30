@@ -18,7 +18,7 @@ from here instead of recreating them from scratch.
 | `.github/agents/*.agent.md` | 54 specialist and orchestration agent profiles | `.github/agents/` |
 | `skills/` | Agent skill bundles | `.github/skills/` |
 | `prompts/` | Reusable prompt templates | `.github/prompts/` |
-| `hooks/` | Git lifecycle hooks | `.git/hooks/` (via symlink) |
+| `hooks/` | Git lifecycle hooks | `.git/hooks/` (copied) |
 | `mcp/` | MCP server configs | `.vscode/mcp/` |
 | `scripts/` | Bootstrap & apply scripts | n/a |
 | `vscode/` | VS Code settings templates | `.vscode/` |
@@ -29,7 +29,8 @@ from here instead of recreating them from scratch.
 ## How Deployment Works
 
 `scripts/apply.ps1 -TargetPath <path> -Stack <node|python|dotnet>` reads `scripts/manifest.json`
-and copies/symlinks/merges the appropriate files into the target project. Always edit
+and adds the appropriate files to the target project without overwriting existing ones.
+`scripts/install.ps1` installs agents and skills into `~/.copilot`. Always edit
 `manifest.json` to add new config entries — never hardcode paths in the scripts.
 
 ## Coding Standards for This Repo

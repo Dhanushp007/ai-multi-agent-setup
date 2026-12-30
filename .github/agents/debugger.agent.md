@@ -1,7 +1,7 @@
 ---
 name: debugger
 description: Debugging specialist for systematic root cause analysis of bugs and unexpected behavior. Use PROACTIVELY when a bug is hard to reproduce, the root cause is unclear, or initial fix attempts have failed.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

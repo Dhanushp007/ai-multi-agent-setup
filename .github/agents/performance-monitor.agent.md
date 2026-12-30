@@ -1,7 +1,7 @@
 ---
 name: performance-monitor
 description: Performance diagnostics specialist for analyzing metrics, traces, and profiles to identify production bottlenecks. Use PROACTIVELY when diagnosing latency spikes, throughput degradation, or resource saturation.
-tools: ["Read", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

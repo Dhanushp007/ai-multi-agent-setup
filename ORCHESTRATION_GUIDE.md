@@ -6,21 +6,24 @@ review, testing, documentation, and delivery.
 
 ## One-minute setup
 
-For a new project on Windows:
+Orchestration needs the full agent set. Install it once per machine:
+
+```powershell
+.\scripts\install.ps1 -All
+```
+
+Then set up each project:
 
 ```powershell
 .\scripts\new-project.ps1 -Name "my-service" -Stack node
-Set-Location .\my-service
-```
-
-For an existing project:
-
-```powershell
 .\scripts\apply.ps1 -TargetPath "C:\Projects\MyApp" -Stack python
 ```
 
 Use `node`, `python`, or `dotnet` to install the matching pre-commit hook. Use `*` when only the
-shared setup is needed.
+shared setup is needed. Add `-Full` to commit the agent profiles into the project itself.
+
+For everyday features, the core install plus the `ship-feature` skill is cheaper and usually enough.
+Keep the orchestrator for large, cross-domain work.
 
 ## First orchestration task
 
@@ -72,13 +75,14 @@ slash commands.
 
 The apply scripts use `scripts/manifest.json` as the source of truth. A target project receives:
 
-- `.github/agents/*.agent.md` for Copilot custom agents and compatible clients
-- `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` for vendor-specific project guidance
-- `.github/copilot-instructions.md` and `.github/instructions/` for Copilot instructions
-- `.github/skills/`, `.github/prompts/`, and `.github/commands/` for reusable workflow assets
-- `.vscode/` settings, tasks, keybindings, LSP, and MCP configuration
-- `.vscode/mcp/` individual MCP server references
+- `AGENTS.md`, with `CLAUDE.md` and `GEMINI.md` pointing to it
+- `.github/instructions/` coding standards for the stack, and `.github/hooks/`
+- `.vscode/` settings, extension recommendations, and tasks
 - `.git/hooks/` universal and selected stack-specific hooks
+- With `-CI`: `.github/workflows/ci.yml` and the stack's CI workflow
+- With `-Full`: `.github/agents/`, `.github/skills/`, `.github/prompts/`, MCP, and LSP config
+
+Existing files are never overwritten unless `-Force` is given.
 
 ## Vendor usage
 

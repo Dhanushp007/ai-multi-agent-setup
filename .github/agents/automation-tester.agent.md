@@ -1,7 +1,7 @@
 ---
 name: automation-tester
 description: Automation test specialist for validating scripts, CI/CD pipelines, and workflow automation. Use PROACTIVELY when automation scripts are created or modified.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

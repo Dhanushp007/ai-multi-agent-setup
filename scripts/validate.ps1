@@ -43,7 +43,10 @@ $yamlFiles = Get-ChildItem $repoRoot -Recurse -Include "*.yml","*.yaml" |
 # Detect best available YAML validator
 $yamlTool = $null
 if (Get-Command yq -ErrorAction SilentlyContinue) { $yamlTool = 'yq' }
-elseif ((python --version 2>&1) -match 'Python' -and (python -c "import yaml" 2>&1) -eq '') { $yamlTool = 'python' }
+else {
+    python -c "import yaml" 2>$null
+    if ($LASTEXITCODE -eq 0) { $yamlTool = 'python' }
+}
 
 foreach ($f in $yamlFiles) {
     $rel = $f.FullName.Replace($repoRoot, '').TrimStart('\','/')
@@ -52,7 +55,7 @@ foreach ($f in $yamlFiles) {
         if ($LASTEXITCODE -ne 0) { Fail "Invalid YAML: $rel — $result" }
         else { Pass "YAML OK: $rel" }
     } elseif ($yamlTool -eq 'python') {
-        $result = python -c "import yaml,sys; yaml.safe_load(open(r'$($f.FullName)'))" 2>&1
+        $result = python -c "import yaml,sys; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" $f.FullName 2>&1
         if ($LASTEXITCODE -ne 0) { Fail "Invalid YAML: $rel — $result" }
         else { Pass "YAML OK: $rel" }
     } else {

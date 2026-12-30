@@ -6,7 +6,7 @@ on:
       dotnet-version:
         description: .NET SDK version to use
         type: string
-        default: "8.0.x"
+        default: "10.0.x"
 
 jobs:
   ci:

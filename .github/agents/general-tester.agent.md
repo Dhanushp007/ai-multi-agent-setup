@@ -1,7 +1,7 @@
 ---
 name: general-tester
 description: General-purpose test engineer for unit and integration tests across any language and framework. Use PROACTIVELY after every code change to write or update tests.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

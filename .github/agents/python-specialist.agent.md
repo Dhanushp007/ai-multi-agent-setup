@@ -1,7 +1,7 @@
 ---
 name: python-specialist
 description: Expert Python developer for implementation, architecture, and best practices. Use PROACTIVELY for all Python feature work, module design, and ecosystem decisions.
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Shell"]
 model: sonnet
 ---
 

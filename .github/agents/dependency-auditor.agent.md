@@ -1,7 +1,7 @@
 ---
 name: dependency-auditor
 description: Dependency audit specialist for CVE scanning, license compliance, and outdated package management. Use PROACTIVELY before releases, after dependency updates, and on a scheduled cadence.
-tools: ["Read", "Grep", "Glob", "Terminal"]
+tools: ["Read", "Grep", "Glob", "Shell"]
 model: haiku
 ---
 

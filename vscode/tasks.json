@@ -123,13 +123,9 @@
       "problemMatcher": ["$msCompile"]
     },
     {
-      "label": "dotnet: watch",
-      "type": "shell",
-      "command": "dotnet watch run",
-      "isBackground": true,
-      "group": "build",
       "problemMatcher": ["$msCompile"]
     }
+    // ── [stack: dotnet] ────────────────────────────────────────────────────
 
   ]
 }

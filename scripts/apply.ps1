@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Applies configs from this Setup repo to a target project.
+    Applies project-level configs from this Setup repo to a target project.
+    Existing files are never overwritten unless -Force is given.
 
 .PARAMETER TargetPath
     Path to the target project directory.
@@ -8,16 +9,29 @@
 .PARAMETER Stack
     Stack filter: node | python | dotnet | * (default: *)
 
+.PARAMETER Full
+    Also copy agents, skills, prompts and tool configs into the project, for teams and the
+    Copilot cloud agent. Not needed on your own machine after running install.ps1.
+
+.PARAMETER CI
+    Also add the GitHub Actions CI workflow for the stack.
+
+.PARAMETER Starter
+    Also add starter code and tooling for node or python. Used by new-project.ps1.
+
+.PARAMETER Force
+    Overwrite files that already exist and differ. JSON settings files are still merged.
+
 .PARAMETER DryRun
     Preview what would be applied without making any changes.
 
 .PARAMETER Backup
-    Create .bak copies of files before overwriting them.
+    Create .bak copies of files before changing them.
 
 .EXAMPLE
     .\apply.ps1 -TargetPath "C:\Projects\MyApp" -Stack node
     .\apply.ps1 -TargetPath "C:\Projects\MyApp" -Stack python -DryRun
-    .\apply.ps1 -TargetPath "C:\Projects\MyApp" -Stack dotnet -Backup
+    .\apply.ps1 -TargetPath "C:\Projects\MyApp" -Stack dotnet -CI -Full
 #>
 param(
     [Parameter(Mandatory)]
@@ -26,6 +40,10 @@ param(
     [ValidateSet("node", "python", "dotnet", "*")]
     [string]$Stack = "*",
 
+    [switch]$Full,
+    [switch]$CI,
+    [switch]$Starter,
+    [switch]$Force,
     [switch]$DryRun,
     [switch]$Backup
 )
@@ -33,47 +51,95 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$repoRoot  = Split-Path $PSScriptRoot -Parent
-$stats     = @{ Applied = 0; Skipped = 0; Warnings = 0 }
+. "$PSScriptRoot\lib.ps1"
+$repoRoot = Split-Path $PSScriptRoot -Parent
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-function Write-Step {
-    param([string]$Symbol, [string]$Msg, [string]$Color = "White")
-    Write-Host "  $Symbol " -NoNewline; Write-Host $Msg -ForegroundColor $Color
+# Removes "// ── [stack: x]" sections that belong to other stacks. A section ends at the
+# next tag line; repeating the current tag closes it.
+function Select-Stack ([string]$Text) {
+    if ($Stack -eq "*") { return $Text }
+    $current = $null
+    $lines = foreach ($line in $Text -split "\r?\n") {
+        if ($line -match '^\s*// ── \[stack: (\w+)\]') {
+            $current = if ($current -eq $Matches[1]) { $null } else { $Matches[1] }
+            continue
+        }
+        if (-not $current -or $current -eq $Stack) { $line }
+    }
+    return ($lines -join "`n") -replace ',(\s*[}\]])', '$1'
 }
 
-# Parses JSON that may contain // single-line comments (JSONC).
-function Read-Jsonc ([string]$Path) {
-    $raw      = Get-Content $Path -Raw
-    # Strip full-line comments, then inline comments not preceded by : (avoids https://)
-    $stripped = $raw -replace '(?m)^\s*//[^\r\n]*\r?\n?', ''
-    $stripped = $stripped -replace '(?m)(?<!:)\s+//[^\r\n]*', ''
-    return $stripped | ConvertFrom-Json -AsHashtable -Depth 20
-}
-
-# Recursively merges $Override into $Base.
-# Nested objects are merged; scalars in $Override win over $Base.
-function Merge-Deep ([hashtable]$Base, [hashtable]$Override) {
-    $result = @{}
-    foreach ($k in $Base.Keys)     { $result[$k] = $Base[$k] }
-    foreach ($k in $Override.Keys) {
-        if ($result.ContainsKey($k) -and
-            $result[$k]    -is [hashtable] -and
-            $Override[$k]  -is [hashtable]) {
-            $result[$k] = Merge-Deep $result[$k] $Override[$k]
-        } else {
-            $result[$k] = $Override[$k]
+# Adds keys and array items that are missing from $Target. Existing values always win.
+function Add-Missing ([hashtable]$Target, [hashtable]$Source) {
+    $changed = $false
+    foreach ($key in $Source.Keys) {
+        if (-not $Target.ContainsKey($key)) {
+            $Target[$key] = $Source[$key]
+            $changed = $true
+        } elseif ($Target[$key] -is [hashtable] -and $Source[$key] -is [hashtable]) {
+            if (Add-Missing $Target[$key] $Source[$key]) { $changed = $true }
+        } elseif ($Target[$key] -is [array] -and $Source[$key] -is [array]) {
+            $new = @($Source[$key] | Where-Object { $_ -notin $Target[$key] })
+            if ($new.Count -gt 0) {
+                $Target[$key] = @($Target[$key]) + $new
+                $changed = $true
+            }
         }
     }
-    return $result
+    return $changed
+}
+
+function Merge-Json ([string]$Source, [string]$Destination, [string]$Label) {
+    $incomingText = Select-Stack (Get-Content $Source -Raw)
+    if (-not (Test-Path $Destination)) {
+        Install-Content (ConvertTo-Utf8Bytes $incomingText) $Destination $Label -DryRun:$DryRun
+        return
+    }
+    try {
+        $existing = Read-Jsonc $Destination
+        $incoming = $incomingText | ConvertFrom-Json -AsHashtable -Depth 20
+    } catch {
+        Write-Problem "Cannot parse $Label — left untouched"
+        return
+    }
+    if (-not (Add-Missing $existing $incoming)) { $script:stats.Unchanged++; return }
+    if ($DryRun) {
+        Write-Step "→" "would merge  $Label" "DarkCyan"
+    } else {
+        # Rewriting drops comments, so always keep the original.
+        Copy-Item $Destination "$Destination.bak" -Force
+        $existing | ConvertTo-Json -Depth 20 | Set-Content $Destination -Encoding utf8NoBOM
+        Write-Step "✔" "merge  $Label (original saved as .bak)" "Green"
+    }
+    $script:stats.Updated++
+}
+
+function Install-GitHook ([string]$Source, [string]$Name) {
+    if (-not (Test-Path (Join-Path $TargetPath ".git"))) {
+        Write-Problem "Not a git repo — skipped git hook: $Name"
+        return
+    }
+    $customPath = git -C $TargetPath config core.hooksPath
+    if ($customPath) {
+        Write-Problem "core.hooksPath is '$customPath' — skipped git hook: $Name"
+        return
+    }
+    $hooksDir = git -C $TargetPath rev-parse --git-path hooks
+    if (-not [System.IO.Path]::IsPathRooted($hooksDir)) { $hooksDir = Join-Path $TargetPath $hooksDir }
+    $destination = Join-Path $hooksDir $Name
+    $text = [System.IO.File]::ReadAllText($Source) -replace "`r`n", "`n"
+    Install-Content (ConvertTo-Utf8Bytes $text) $destination ".git/hooks/$Name" -DryRun:$DryRun -Force:$Force -Backup:$Backup
+    if (-not $IsWindows -and -not $DryRun) { chmod +x $destination }
 }
 
 # ── Pre-flight ────────────────────────────────────────────────────────────────
 
 if (-not (Test-Path $TargetPath -PathType Container)) {
-    Write-Error "Target path does not exist: $TargetPath"; exit 1
+    Write-Error "Target path does not exist: $TargetPath"
 }
+$TargetPath = Convert-Path $TargetPath
 
 $manifest = Read-Jsonc "$PSScriptRoot\manifest.json"
 
@@ -85,91 +151,49 @@ Write-Host "  Stack  : $Stack`n"
 # ── Apply entries ─────────────────────────────────────────────────────────────
 
 foreach ($entry in $manifest.entries) {
-    # Stack filter
-    $es = $entry.stacks
-    if ($es -ne "*" -and ($Stack -eq "*" -or $es -notcontains $Stack)) { continue }
+    $stacks = $entry.stacks
+    if (-not ($stacks -is [string] -and $stacks -eq "*") -and $stacks -notcontains $Stack) { continue }
+    if ($entry.ContainsKey("set")) {
+        if ($entry.set -eq "full" -and -not $Full) { continue }
+        if ($entry.set -eq "ci" -and -not $CI) { continue }
+        if ($entry.set -eq "starter" -and -not $Starter) { continue }
+    }
 
-    $src = Join-Path $repoRoot   $entry.source
+    $src = Join-Path $repoRoot $entry.source
     $dst = Join-Path $TargetPath $entry.destination
 
     if (-not (Test-Path $src)) {
-        Write-Step "⚠" "Missing source, skipping : $($entry.source)" "Yellow"
-        $stats.Warnings++; continue
-    }
-
-    if (-not $DryRun) {
-        New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+        Write-Problem "Missing source, skipping : $($entry.source)"
+        continue
     }
 
     switch ($entry.mode) {
-
         "copy" {
-            if ($DryRun) {
-                Write-Step "→" "copy    $($entry.source)  →  $($entry.destination)" "DarkCyan"
-            } else {
-                if ($Backup -and (Test-Path $dst)) { Copy-Item $dst "$dst.bak" -Force }
-                Copy-Item -Path $src -Destination $dst -Recurse -Force
-                Write-Step "✔" "Copied    $($entry.source)  →  $($entry.destination)" "Green"
-            }
-            $stats.Applied++
-        }
-
-        "symlink" {
-            if (-not (Test-Path (Join-Path $TargetPath ".git"))) {
-                Write-Step "⚠" "Not a git repo — skipping hook symlink: $($entry.destination)" "Yellow"
-                $stats.Warnings++; continue
-            }
-            if ($DryRun) {
-                Write-Step "→" "symlink $($entry.source)  →  $($entry.destination)" "DarkCyan"
-            } else {
-                if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-                try {
-                    New-Item -ItemType SymbolicLink -Path $dst -Target $src -ErrorAction Stop | Out-Null
-                    Write-Step "✔" "Symlinked $($entry.source)  →  $($entry.destination)" "Green"
-                } catch {
-                    Copy-Item -Path $src -Destination $dst -Force
-                    Write-Step "⚠" "Symlink unavailable; copied $($entry.source)  →  $($entry.destination)" "Yellow"
-                    $stats.Warnings++
-                }
-            }
-            $stats.Applied++
-        }
-
-        "merge" {
-            if ($DryRun) {
-                Write-Step "→" "merge   $($entry.source)  →  $($entry.destination)" "DarkCyan"
-                $stats.Applied++; continue
-            }
-            if (Test-Path $dst) {
-                if ($Backup) { Copy-Item $dst "$dst.bak" -Force }
-                try {
-                    $existing = Read-Jsonc $dst
-                    $incoming = Read-Jsonc $src
-                    $merged   = Merge-Deep $existing $incoming
-                    $merged | ConvertTo-Json -Depth 20 | Set-Content $dst -Encoding UTF8
-                    Write-Step "✔" "Merged    $($entry.source)  →  $($entry.destination)" "Green"
-                } catch {
-                    Write-Step "⚠" "Merge failed ($($entry.destination)) — copying instead" "Yellow"
-                    Copy-Item $src $dst -Force
-                    $stats.Warnings++
+            if (Test-Path $src -PathType Container) {
+                foreach ($file in Get-ChildItem $src -Recurse -File -Force) {
+                    $relative = [System.IO.Path]::GetRelativePath((Convert-Path $src), $file.FullName)
+                    $label = [System.IO.Path]::Join($entry.destination, $relative) -replace '\\', '/' -replace '^\./', ''
+                    $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
+                    # Formatters expect LF, whatever line endings this repo was cloned with.
+                    if ($entry.ContainsKey("set") -and $entry.set -eq "starter") {
+                        $bytes = ConvertTo-Utf8Bytes ([System.IO.File]::ReadAllText($file.FullName) -replace "`r`n", "`n")
+                    }
+                    Install-Content $bytes (Join-Path $dst $relative) `
+                        $label -DryRun:$DryRun -Force:$Force -Backup:$Backup
                 }
             } else {
-                Copy-Item -Path $src -Destination $dst -Force
-                Write-Step "✔" "Copied    $($entry.source)  →  $($entry.destination)" "Green"
+                $bytes = if ($entry.ContainsKey("filterStack")) {
+                    ConvertTo-Utf8Bytes (Select-Stack (Get-Content $src -Raw))
+                } else {
+                    [System.IO.File]::ReadAllBytes($src)
+                }
+                Install-Content $bytes $dst $entry.destination -DryRun:$DryRun -Force:$Force -Backup:$Backup
             }
-            $stats.Applied++
         }
+        "merge" { Merge-Json $src $dst $entry.destination }
+        "hook"  { Install-GitHook $src (Split-Path $entry.destination -Leaf) }
+        default { Write-Problem "Unknown mode '$($entry.mode)' for $($entry.source)" }
     }
 }
 
-# ── Summary ───────────────────────────────────────────────────────────────────
-
-Write-Host ""
-Write-Host "  ─────────────────────────────────────────" -ForegroundColor DarkGray
-$color = if ($stats.Warnings -gt 0) { "Yellow" } else { "Green" }
-if ($DryRun) {
-    Write-Host "  Dry run: $($stats.Applied) entries would be applied." -ForegroundColor Yellow
-} else {
-    Write-Host "  Applied: $($stats.Applied)   Warnings: $($stats.Warnings)" -ForegroundColor $color
-}
-Write-Host ""
+Write-Summary -DryRun:$DryRun
