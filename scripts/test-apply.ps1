@@ -55,6 +55,8 @@ try {
     Check "new node project has an initial commit" ((git -C $demo rev-list --count HEAD) -eq "1")
     Check "CI workflow is added with -CI"          (Test-Path "$demo/.github/workflows/ci.yml")
       Check "shared skills are installed if missing" (Test-Path "$env:COPILOT_HOME/skills/ship-feature/SKILL.md")
+      Check "starter files lose their .template suffix" (
+          (Test-Path "$demo/tsconfig.json") -and -not (git -C $demo ls-files "*.template"))
 
       Push-Location $demo
       npm run lint *> $null;  Check "new node project passes lint"  ($LASTEXITCODE -eq 0)
