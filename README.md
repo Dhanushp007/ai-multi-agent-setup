@@ -112,7 +112,7 @@ To change what every new project starts with, edit the files here:
 
 | To change | Edit |
 |---|---|
-| Starter code and tooling | `templates/starters/` (.NET comes from `dotnet new` in `new-project.ps1`) |
+| Starter code and tooling | `templates/starters/` (a `.template` suffix is dropped on copy, so editors ignore the file here; .NET comes from `dotnet new` in `new-project.ps1`) |
 | Project instructions | `templates/agents/` |
 | Which agents everyone gets | `coreAgents` in `scripts/manifest.json` |
 | Skills | `skills/` |

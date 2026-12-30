@@ -172,12 +172,14 @@ foreach ($entry in $manifest.entries) {
             if (Test-Path $src -PathType Container) {
                 foreach ($file in Get-ChildItem $src -Recurse -File -Force) {
                     $relative = [System.IO.Path]::GetRelativePath((Convert-Path $src), $file.FullName)
-                    $label = [System.IO.Path]::Join($entry.destination, $relative) -replace '\\', '/' -replace '^\./', ''
                     $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
-                    # Formatters expect LF, whatever line endings this repo was cloned with.
                     if ($entry.ContainsKey("set") -and $entry.set -eq "starter") {
+                        # The suffix stops editors treating the kit's copy as a live project file.
+                        $relative = $relative -replace '\.template$', ''
+                        # Formatters expect LF, whatever line endings this repo was cloned with.
                         $bytes = ConvertTo-Utf8Bytes ([System.IO.File]::ReadAllText($file.FullName) -replace "`r`n", "`n")
                     }
+                    $label = [System.IO.Path]::Join($entry.destination, $relative) -replace '\\', '/' -replace '^\./', ''
                     Install-Content $bytes (Join-Path $dst $relative) `
                         $label -DryRun:$DryRun -Force:$Force -Backup:$Backup
                 }
